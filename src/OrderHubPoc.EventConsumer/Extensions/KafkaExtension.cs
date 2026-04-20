@@ -1,5 +1,6 @@
 ﻿using OrderHubPoc.Application.Handlers.Order;
 using OrderHubPoc.Application.Handlers.Payment;
+using OrderHubPoc.Application.Handlers.Payment.Request;
 using OrderHubPoc.CrossCutting.Options;
 using OrderHubPoc.EventConsumer.Consumers;
 using OrderHubPoc.Ioc.Extensions;

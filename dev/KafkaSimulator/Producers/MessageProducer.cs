@@ -53,7 +53,7 @@ public class MessageProducer
             {
                 var message = _messageGenerator(faker);
                 var json = JsonSerializer.Serialize(message);
-
+                Console.WriteLine(json);
                 await producer.ProduceAsync(_topic, new Message<Null, string>
                 {
                     Value = json
@@ -78,6 +78,7 @@ public class MessageProducer
         catch (Exception ex)
         {
             Console.WriteLine($"❌ [{_topic}] Erro durante a produção: {ex.Message}");
+            Console.WriteLine(JsonSerializer.Serialize(ex).ToString());
             throw;
         }
         finally

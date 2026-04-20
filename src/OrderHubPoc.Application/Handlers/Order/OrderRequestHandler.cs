@@ -1,19 +1,23 @@
-﻿using Marten;
+﻿using System.Diagnostics;
+using Marten;
 using OrderHub.Domain.Model.Events;
 using OrderHubPoc.Application.Features.Mediator.Contracts;
 
 namespace OrderHubPoc.Application.Handlers.Order;
 
-public class OrderRequestHandler(IDocumentSession session, IMediator mediator)
+public class OrderRequestHandler(IDocumentStore store, IMediator mediator)
     : IRequestHandler<OrderCommand, long>
 {
-    public async Task<long> Handle(OrderCommand request, CancellationToken cancellationToken)
+    public async Task<long> Handle(OrderCommand @event, CancellationToken cancellationToken)
     {
-        session.Events.Append(request.OrderId.ToString(), request);
-        await session.SaveChangesAsync(cancellationToken);
+        await using var session = store.LightweightSession();
         
-        await mediator.Publish(new OrderCreatedEvent { OrderId = request.OrderId }, cancellationToken);
+        session.Events.Append(@event.OrderId.ToString(), @event);
+        session.SetHeader("trace-id", Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString());
+        session.SetHeader("span-id", Activity.Current?.SpanId.ToString() ?? Guid.NewGuid().ToString());
+        await session.SaveChangesAsync(cancellationToken); 
         
-        return request.OrderId;
+        await mediator.Publish(new OrderCreatedEvent { OrderId = @event.OrderId }, cancellationToken);
+        return @event.OrderId;
     }
 }

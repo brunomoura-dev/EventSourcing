@@ -1,0 +1,14 @@
+﻿{
+  "orderId": 12345,
+  "customerId": 1001,
+  "customerName": "João Silva",
+  "orderDate": "2026-01-18T10:30:00Z",
+  "totalAmount": 150.50,
+  "shippingAddress": {
+    "street": "Rua das Flores, 123",
+    "city": "São Paulo",
+    "state": "SP",
+    "zipCode": "01234-567",
+    "country": "Brasil"
+  }
+}

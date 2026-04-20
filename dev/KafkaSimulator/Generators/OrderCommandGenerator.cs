@@ -9,7 +9,7 @@ public class OrderCommandGenerator
     {
         return new OrderCommand
         {
-            OrderId = faker.Random.Long(100000000, 9999999999),
+            OrderId = faker.Random.Long(999999900, 999999999),
             CustomerId = faker.Random.Long(10000, 99999),
             OrderDate = faker.Date.Recent(),
             TotalAmount = faker.Finance.Amount(10, 10000),

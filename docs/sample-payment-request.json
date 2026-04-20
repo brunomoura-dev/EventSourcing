@@ -1,0 +1,16 @@
+﻿{
+  "orderId": 12345,
+  "payments": [
+    {
+      "id": 1,
+      "paymentDate": "2026-01-18T11:00:00Z",
+      "amount": 150.50,
+      "failureDate": "0001-01-01T00:00:00",
+      "reason": "",
+      "installments": 1,
+      "paymentTypeId": 1,
+      "paymentType": "Cartão de Crédito",
+      "paymentStatus": "Approved"
+    }
+  ]
+}

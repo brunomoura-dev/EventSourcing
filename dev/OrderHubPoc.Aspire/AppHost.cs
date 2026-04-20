@@ -24,14 +24,14 @@ var postgres = builder.AddPostgres( name: "postgres-server", port: 5432 )
     .WithBindMount("./PostgresInit", "/docker-entrypoint-initdb.d");
 
 // MongoDB
-var mongoUser = builder.AddParameter("mongo-user");
+var mongoUser = builder.AddParameter("mongo-user", secret: false);
 builder.Configuration["Parameters:mongo-user"] = "admin";
 
-var mongoPassword = builder.AddParameter("mongo-password");
+var mongoPassword = builder.AddParameter("mongo-password", secret: true);
 builder.Configuration["Parameters:mongo-password"] = "password";
 
 var mongo = builder.AddMongoDB("mongodb", 27018, mongoUser, mongoPassword);
-var mongoDbName = mongo.AddDatabase("order-hub");
+var mongoDbName = mongo.AddDatabase("OrderHub");
 
 // Produtor de mensagens Kafka (executa continuamente)
 var kafkaProducer = builder.AddExecutable("kafka-producer-simulator", "dotnet", workingDirectory: "../KafkaSimulator", "run")
@@ -70,22 +70,30 @@ var worker = builder.AddProject<OrderHubPoc_EventConsumer>("order-hub-worker")
     .WaitFor(kafka)
     .WaitFor(kafka2)
     .WaitFor(mongo)
-    .WaitFor(kafkaProducer)
+    // .WaitFor(kafkaProducer)
     .WaitFor(postgres)
     .WithReference(postgres);
-    // .WithEndpoint("health", endpoint =>
-    // {
-    //     endpoint.Port = 8080;
-    //     endpoint.UriScheme = "http";
-    //     endpoint.IsProxied = false;
-    // }, createIfNotExists: true)
-    // .WithEndpoint("metrics", endpoint =>
-    // {
-    //     endpoint.Port = 9096;
-    //     endpoint.TargetPort = 9096;
-    //     endpoint.UriScheme = "http";
-    //     endpoint.IsProxied = false;
-    // }, createIfNotExists: true);
+
+// API for manual event testing
+var api = builder.AddProject<OrderHubPoc_Api>("order-hub-api")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("kafka__OrderCreated__bootstrapServers", kafka2.Resource.ConnectionStringExpression)
+    .WithEnvironment("kafka__OrderCreated__topic", "order_created")
+    .WithEnvironment("kafka__DeliveryCreated__bootstrapServers", kafka2.Resource.ConnectionStringExpression)
+    .WithEnvironment("kafka__DeliveryCreated__topic", "delivery_created")
+    .WithEnvironment("kafka__PaymentApproved__bootstrapServers", kafka2.Resource.ConnectionStringExpression)
+    .WithEnvironment("kafka__PaymentApproved__topic", "payment_approved")
+    .WithEnvironment("kafka__PaymentRejected__bootstrapServers", kafka2.Resource.ConnectionStringExpression)
+    .WithEnvironment("kafka__PaymentRejected__topic", "payment_rejected")
+    
+    .WithEnvironment("kafka__fallback__bootstrapServers", kafka.Resource.ConnectionStringExpression)
+    .WithEnvironment("kafka__fallback__topic", "fallback_topic")
+    .WithEnvironment("ConnectionStrings__PostgresOrderHub", connectionStringPostgresOrderHub)
+    .WithEnvironment("ConnectionStrings__MongoOrderHub", mongoDbName.Resource.ConnectionStringExpression)
+    .WithReference(mongoDbName)
+    .WithReference(postgres)
+    .WaitFor(postgres)
+    .WaitFor(mongo);
 
 
-builder.Build().Run();
+await builder.Build().RunAsync();

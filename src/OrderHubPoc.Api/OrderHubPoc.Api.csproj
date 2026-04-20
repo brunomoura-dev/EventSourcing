@@ -13,4 +13,15 @@
       </Content>
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="HotChocolate.AspNetCore" Version="15.0.0" />
+      <PackageReference Include="HotChocolate.Data" Version="15.0.0" />
+      <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\OrderHubPoc.Application\OrderHubPoc.Application.csproj" />
+      <ProjectReference Include="..\OrderHubPoc.Ioc\OrderHubPoc.Ioc.csproj" />
+    </ItemGroup>
+
 </Project>

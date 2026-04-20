@@ -7,7 +7,9 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddEnvironmentVariables();
 builder.ConfigurePostgres();
 builder.ConfigureKafka();
+builder.ConfigureMongoDb();
 builder.ConfigureMediator();
+builder.ConfigureServicesApplication();
 builder.ConfigureObservability(config =>
 {
     config.ServiceName = "order-hub";

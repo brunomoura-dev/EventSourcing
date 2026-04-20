@@ -1,5 +1,4 @@
 ﻿using OrderHub.Domain.Contracts;
-using OrderHubPoc.Application.Features.Mediator.Contracts;
 
 namespace OrderHubPoc.Application.Handlers.Order;
 
@@ -10,6 +9,7 @@ public record OrderCommand : IRequest<long>
     public DateTime OrderDate { get; set; }
     public decimal TotalAmount { get; set; }
     public ShippingAddress? ShippingAddress { get; set; }
+    public string CustomerName { get; set; } = string.Empty;
 }
 
 public record ShippingAddress

@@ -27,6 +27,11 @@ public static class DefaultExtension
             RegisterHandlers(builder.Services, assemblies, typeof(INotificationHandler<>));
             RegisterHandlers(builder.Services, assemblies, typeof(IRequestHandler<,>));
         }
+        
+        public void ConfigureServicesApplication()
+        {
+            // builder.Services.AddSingleton<IOrderMongoService, OrderMongoService>();
+        }
     }
     
     private static void RegisterHandlers(IServiceCollection services, Assembly[] assemblies, Type handlerInterface)

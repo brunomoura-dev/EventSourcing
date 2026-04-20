@@ -1,5 +1,7 @@
 ﻿using JasperFx;
 using JasperFx.Events;
+using JasperFx.Events.Daemon;
+using JasperFx.Events.Projections;
 using Marten;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,15 +19,25 @@ public static class PostgresExtension
             var connectionString = builder.Configuration.GetConnectionString("PostgresOrderHub")!;
             
             builder.Services.AddNpgsqlDataSource(connectionString);
-            builder.Services.AddMarten(options =>
+
+            builder.Services.AddSingleton<OrderProjection>();
+            builder.Services.AddMarten(sp =>
                 {
+                    var options = new StoreOptions();
                     options.Connection(connectionString);
                     options.DatabaseSchemaName = "order_hub";
                     options.Events.MetadataConfig.HeadersEnabled = true;
                     options.AutoCreateSchemaObjects = AutoCreate.All;
                     options.Events.StreamIdentity = StreamIdentity.AsString;
                     options.Events.AddEventType<OrderCommand>();
+                    
+                    var projection = sp.GetRequiredService<OrderProjection>();
+                    options.Projections.Add(projection, ProjectionLifecycle.Async);
+                    
+                    return options;
+                    
                 })
+                .AddAsyncDaemon(DaemonMode.Solo)
                 .UseLightweightSessions()
                 .UseNpgsqlDataSource();
         }
