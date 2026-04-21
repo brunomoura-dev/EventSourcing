@@ -12,7 +12,7 @@ builder.ConfigureMediator();
 builder.ConfigureServicesApplication();
 builder.ConfigureObservability(config =>
 {
-    config.ServiceName = "order-hub";
+    config.ServiceName = "order-hub-consumer";
     config.Namespace = "OrderHubPoc.*";
     config.MeterFactoryName = "OrderHubPoc";
 });

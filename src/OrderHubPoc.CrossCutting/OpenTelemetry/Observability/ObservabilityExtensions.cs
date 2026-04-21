@@ -11,6 +11,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using OrderHubPoc.CrossCutting.OpenTelemetry.Metrics;
+using OrderHubPoc.CrossCutting.OpenTelemetry.Processors;
 using ProcessarTrackingLojaFisica.Worker.OpenTelemetry.Observability;
 using Reactive.Kafka.Extensions;
 using Reactive.Kafka.Extensions.OpenTelemetry;
@@ -152,6 +153,12 @@ public static class ObservabilityExtensions
                         .AddSource("MongoDB.Driver")
                         .AddSource("Microsoft.Data.SqlClient")
                         .AddSource("Npgsql")
+                        .AddSource("HotChocolate.Execution")
+                        .AddSource("HotChocolate.AspNetCore")
+                        .AddSource("GreenDonut")
+                        .AddHttpClientInstrumentation()
+                        .AddProcessor(new MongoDbEnrichingProcessor())
+                        .AddProcessor(new PostgresEnrichingProcessor())
                         .AddAspNetCoreInstrumentation(x =>
                         {
                             x.RecordException = true;

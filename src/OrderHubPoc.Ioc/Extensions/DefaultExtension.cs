@@ -30,7 +30,7 @@ public static class DefaultExtension
         
         public void ConfigureServicesApplication()
         {
-            // builder.Services.AddSingleton<IOrderMongoService, OrderMongoService>();
+            // OrderSnapshotService is registered in PostgresExtension.cs
         }
     }
     

@@ -483,3 +483,185 @@ Todos os endpoints de lista suportam paginação:
 - `ordersByMinAmount(minAmount, skip, take)` - Por valor mínimo
 - `ordersByCity(city, skip, take)` - Por cidade
 
+## 🕐 Event Sourcing: Snapshots
+
+Graças ao poder do Event Sourcing, é possível obter snapshots de pedidos em qualquer ponto da história - seja por versão ou por data/hora.
+
+### Endpoints de Snapshot
+
+| Endpoint | Descrição |
+|----------|-----------|
+| `orderSnapshotByVersion` | Snapshot em uma versão específica |
+| `orderSnapshotByTimestamp` | Snapshot em um momento específico |
+| `orderSnapshotHistory` | Histórico completo de todas as versões |
+| `orderEventHistory` | Lista de eventos raw |
+
+### Exemplo: Buscar Snapshot por Versão
+
+```graphql
+query GetOrderAtVersion {
+  orderSnapshotByVersion(orderId: 1001, version: 2) {
+    order {
+      orderId
+      customerName
+      totalAmount
+      metadata {
+        version
+      }
+    }
+    version
+    totalVersions
+    snapshotTimestamp
+  }
+}
+```
+
+**Resposta:**
+```json
+{
+  "data": {
+    "orderSnapshotByVersion": {
+      "order": {
+        "orderId": 1001,
+        "customerName": "João Silva",
+        "totalAmount": 200.00,
+        "metadata": { "version": 2 }
+      },
+      "version": 2,
+      "totalVersions": 5,
+      "snapshotTimestamp": "2026-01-15T10:30:00Z"
+    }
+  }
+}
+```
+
+### Exemplo: Buscar Snapshot por Data/Hora
+
+```graphql
+query GetOrderAtDate {
+  orderSnapshotByTimestamp(
+    orderId: 1001, 
+    timestamp: "2026-01-15T10:00:00Z"
+  ) {
+    order {
+      orderId
+      totalAmount
+    }
+    version
+    snapshotTimestamp
+    requestedTimestamp
+  }
+}
+```
+
+### Exemplo: Ver Evolução Completa do Pedido
+
+```graphql
+query GetOrderEvolution {
+  orderSnapshotHistory(orderId: 1001) {
+    version
+    eventType
+    snapshotTimestamp
+    order {
+      totalAmount
+      customerName
+      shippingAddress {
+        street
+        city
+      }
+      payments {
+        id
+        amountPaid
+      }
+    }
+  }
+}
+```
+
+**Resposta (evolução do pedido):**
+```json
+{
+  "data": {
+    "orderSnapshotHistory": [
+      {
+        "version": 1,
+        "eventType": "OrderCommand",
+        "snapshotTimestamp": "2026-01-15T10:00:00Z",
+        "order": {
+          "totalAmount": 150.00,
+          "customerName": "João Silva",
+          "shippingAddress": {
+            "street": "Rua A, 123",
+            "city": "São Paulo"
+          },
+          "payments": []
+        }
+      },
+      {
+        "version": 2,
+        "eventType": "OrderCommand", 
+        "snapshotTimestamp": "2026-01-15T10:30:00Z",
+        "order": {
+          "totalAmount": 200.00,
+          "customerName": "João Silva",
+          "shippingAddress": {
+            "street": "Rua B, 456",
+            "city": "São Paulo"
+          },
+          "payments": []
+        }
+      },
+      {
+        "version": 3,
+        "eventType": "PaymentApproved",
+        "snapshotTimestamp": "2026-01-15T11:00:00Z",
+        "order": {
+          "totalAmount": 200.00,
+          "customerName": "João Silva",
+          "shippingAddress": {
+            "street": "Rua B, 456",
+            "city": "São Paulo"
+          },
+          "payments": [
+            { "id": 1, "amountPaid": 200.00 }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### Exemplo: Ver Lista de Eventos
+
+```graphql
+query GetEvents {
+  orderEventHistory(orderId: 1001) {
+    sequence
+    eventType
+    timestamp
+  }
+}
+```
+
+**Resposta:**
+```json
+{
+  "data": {
+    "orderEventHistory": [
+      { "sequence": 1, "eventType": "OrderCommand", "timestamp": "2026-01-15T10:00:00Z" },
+      { "sequence": 2, "eventType": "OrderCommand", "timestamp": "2026-01-15T10:30:00Z" },
+      { "sequence": 3, "eventType": "PaymentApproved", "timestamp": "2026-01-15T11:00:00Z" }
+    ]
+  }
+}
+```
+
+### Casos de Uso
+
+1. **Auditoria**: Ver o estado do pedido em qualquer momento do passado
+2. **Debug**: Identificar quando e qual evento causou uma mudança
+3. **Compliance**: Manter histórico completo para regulamentações
+4. **Analytics**: Analisar padrões de mudança nos pedidos
+5. **Rollback**: Visualizar estados anteriores para possível restauração
+

@@ -333,6 +333,159 @@ query GetOrdersPaginated($skip: Int, $take: Int) {
 
 ## 🎯 Exemplos Práticos
 
+### Event Sourcing: Snapshots de Pedidos
+
+Graças ao poder do Event Sourcing, é possível obter snapshots de pedidos baseado em qualquer ponto na história.
+
+#### Buscar snapshot por versão
+
+```graphql
+query GetOrderAtVersion {
+  orderSnapshotByVersion(orderId: 12345, version: 2) {
+    order {
+      orderId
+      customerName
+      totalAmount
+      shippingAddress {
+        street
+        city
+      }
+      metadata {
+        version
+      }
+    }
+    version
+    totalVersions
+    snapshotTimestamp
+    eventsApplied
+  }
+}
+```
+
+**Resposta:**
+```json
+{
+  "data": {
+    "orderSnapshotByVersion": {
+      "order": {
+        "orderId": 12345,
+        "customerName": "João Silva",
+        "totalAmount": 150.50,
+        "shippingAddress": {
+          "street": "Rua das Flores, 123",
+          "city": "São Paulo"
+        },
+        "metadata": {
+          "version": 2
+        }
+      },
+      "version": 2,
+      "totalVersions": 5,
+      "snapshotTimestamp": "2026-01-15T10:30:00Z",
+      "eventsApplied": 2
+    }
+  }
+}
+```
+
+#### Buscar snapshot por data/hora
+
+```graphql
+query GetOrderAtTimestamp {
+  orderSnapshotByTimestamp(
+    orderId: 12345, 
+    timestamp: "2026-01-15T12:00:00Z"
+  ) {
+    order {
+      orderId
+      customerName
+      totalAmount
+      payments {
+        id
+        amountPaid
+      }
+    }
+    version
+    totalVersions
+    snapshotTimestamp
+    requestedTimestamp
+  }
+}
+```
+
+#### Buscar histórico completo de snapshots
+
+```graphql
+query GetOrderHistory {
+  orderSnapshotHistory(orderId: 12345) {
+    version
+    eventType
+    snapshotTimestamp
+    order {
+      totalAmount
+      customerName
+      metadata {
+        version
+      }
+    }
+  }
+}
+```
+
+**Resposta:**
+```json
+{
+  "data": {
+    "orderSnapshotHistory": [
+      {
+        "version": 1,
+        "eventType": "OrderCommand",
+        "snapshotTimestamp": "2026-01-15T10:00:00Z",
+        "order": {
+          "totalAmount": 100.00,
+          "customerName": "João Silva",
+          "metadata": { "version": 1 }
+        }
+      },
+      {
+        "version": 2,
+        "eventType": "OrderCommand",
+        "snapshotTimestamp": "2026-01-15T10:30:00Z",
+        "order": {
+          "totalAmount": 150.50,
+          "customerName": "João Silva",
+          "metadata": { "version": 2 }
+        }
+      },
+      {
+        "version": 3,
+        "eventType": "PaymentApproved",
+        "snapshotTimestamp": "2026-01-15T11:00:00Z",
+        "order": {
+          "totalAmount": 150.50,
+          "customerName": "João Silva",
+          "metadata": { "version": 3 }
+        }
+      }
+    ]
+  }
+}
+```
+
+#### Buscar histórico de eventos (raw)
+
+```graphql
+query GetEventHistory {
+  orderEventHistory(orderId: 12345) {
+    sequence
+    eventType
+    timestamp
+  }
+}
+```
+
+---
+
 ### Exemplo 1: Pedidos completos com todos os campos
 
 ```graphql
@@ -561,12 +714,19 @@ type Metadata {
 
 ```graphql
 type Query {
+  # Queries com paginação (MongoDB)
   orders(skip: Int, take: Int): OrderCollectionSegment
   orderById(orderId: Long!): Order
   ordersByCustomer(customerId: Long!, skip: Int, take: Int): OrderCollectionSegment
   ordersByCustomerName(customerName: String!, skip: Int, take: Int): OrderCollectionSegment
   ordersByMinAmount(minAmount: Decimal!, skip: Int, take: Int): OrderCollectionSegment
   ordersByCity(city: String!, skip: Int, take: Int): OrderCollectionSegment
+  
+  # Event Sourcing Snapshots (PostgreSQL/Marten)
+  orderSnapshotByVersion(orderId: Long!, version: Int!): OrderSnapshot
+  orderSnapshotByTimestamp(orderId: Long!, timestamp: DateTime!): OrderSnapshot
+  orderSnapshotHistory(orderId: Long!): [OrderSnapshot!]!
+  orderEventHistory(orderId: Long!): [OrderEvent!]!
 }
 
 type OrderCollectionSegment {
@@ -578,6 +738,24 @@ type OrderCollectionSegment {
 type CollectionSegmentInfo {
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
+}
+
+# Event Sourcing Types
+type OrderSnapshot {
+  order: Order!
+  version: Int!
+  totalVersions: Int!
+  snapshotTimestamp: DateTime!
+  requestedTimestamp: DateTime
+  eventsApplied: Int!
+  eventType: String
+}
+
+type OrderEvent {
+  sequence: Int!
+  eventType: String!
+  timestamp: DateTime!
+  data: JSON
 }
 ```
 
@@ -807,6 +985,9 @@ query ComplexQuery {
 - ✅ Suporte a filtros, sorting e projections
 - ✅ **Paginação offset com `skip` e `take`**
 - ✅ **Contagem total de registros (`totalCount`)**
+- ✅ **Event Sourcing: Snapshots por versão**
+- ✅ **Event Sourcing: Snapshots por data/hora**
+- ✅ **Event Sourcing: Histórico completo de versões**
 - ✅ Integrado com Aspire
 - ✅ Documentação completa
 

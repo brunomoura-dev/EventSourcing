@@ -45,7 +45,7 @@ var kafkaProducer = builder.AddExecutable("kafka-producer-simulator", "dotnet", 
     .WaitFor(kafka)
     .WaitFor(kafka2);
 
-var worker = builder.AddProject<OrderHubPoc_EventConsumer>("order-hub-worker")
+var worker = builder.AddProject<OrderHubPoc_EventConsumer>("order-hub-consumer")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Staging")
     .WithEnvironment("kafka__OrderConsumer__bootstrapServers", kafka.Resource.ConnectionStringExpression)
     .WithEnvironment("kafka__OrderConsumer__topic", "order_events")
