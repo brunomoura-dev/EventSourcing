@@ -1,0 +1,450 @@
+﻿<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>OrderHub - Nova Plataforma de Pedidos</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(40, 167, 69, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(56, 139, 253, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-item i {
+            color: #28a745;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 100px 60px 40px;
+            position: relative;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-size: 56px;
+            font-weight: 800;
+            color: #f0f6fc;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .title-highlight {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #8b949e;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .tech-badges {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: center;
+        }
+
+        .tech-badge {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tech-badge i {
+            font-size: 12px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1080px;
+            margin-top: 20px;
+        }
+
+        .info-card {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            height: 250px;
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(40, 167, 69, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 18px;
+        }
+
+        .info-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .info-card-content {
+            font-size: 14px;
+            color: #8b949e;
+            line-height: 1.6;
+        }
+
+        .info-card-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-card-content li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .info-card-content li::before {
+            content: "•";
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .presenter-section {
+            position: absolute;
+            bottom: 30px;
+            left: 60px;
+            right: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+        }
+
+        .presenter-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .presenter-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .presenter-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .presenter-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .presenter-role {
+            font-size: 13px;
+            color: #8b949e;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 13px;
+            color: #28a745;
+        }
+
+        .decorative-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .feature-item {
+            background: rgba(40, 167, 69, 0.05);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            border-radius: 8px;
+            padding: 10px 4px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 20px;
+            color: #28a745;
+            margin-bottom: 6px;
+        }
+
+        .feature-text {
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .feature-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="title-section" style="width: 100%;">
+            <div class="main-title">
+                <span class="title-highlight">OrderHub</span>
+                <span>- Nova Plataforma de Pedidos</span>
+            </div>
+            <div class="subtitle">Construindo um sistema escalável com Event Sourcing e CQRS</div>
+            <div class="tech-badges">
+                <div class="tech-badge">
+                    <i class="fas fa-database"></i>
+                    <span>Event Sourcing</span>
+                </div>
+                <div class="tech-badge">
+                    <i class="fas fa-layer-group"></i>
+                    <span>CQRS</span>
+                </div>
+                <div class="tech-badge">
+                    <i class="fas fa-bolt"></i>
+                    <span>Event-Driven</span>
+                </div>
+                <div class="tech-badge">
+                    <i class="fas fa-cube"></i>
+                    <span>GraphQL</span>
+                </div>
+            </div>
+        </div>
+        <div class="content-grid">
+            <div class="info-card">
+                <div class="info-card-header">
+                    <div class="info-card-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="info-card-title">Objetivos da PoC</div>
+                </div>
+                <div class="info-card-content">
+                    <ul>
+                        <li>Provar viabilidade técnica de arquitetura moderna orientada a eventos</li>
+                        <li>Avaliar performance e integração de tecnologias-chave</li>
+                        <li>Garantir rastreabilidade total e leituras super rápidas</li>
+                        <li>Demonstrar escalabilidade em cenários de alta carga</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-header">
+                    <div class="info-card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="info-card-title">Métricas Esperadas</div>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <div class="feature-text">Latência</div>
+                        <div class="feature-value">&lt; 100ms</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-users"></i></div>
+                        <div class="feature-text">Throughput</div>
+                        <div class="feature-value">10K+ req/s</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div class="feature-text">Disponibilidade</div>
+                        <div class="feature-value">99.99%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="presenter-section">
+            <div class="presenter-info">
+                <div class="presenter-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="presenter-details">
+                    <div class="presenter-name">Bruno Moura / Staff Engineer</div>
+                    <div class="presenter-role">Arquiteto de Software</div>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <div class="status-text">Sistema Online</div>
+            </div>
+        </div>
+    </div>
+    <div class="decorative-line"></div>
+</div>
+</body>
+</html>

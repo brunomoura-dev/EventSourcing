@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Stack Tecnológica - OrderHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(40, 167, 69, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-item i {
+            color: #28a745;
+        }
+
+        .main-content {
+            padding: 85px 40px 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .tech-card {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px 20px 20px;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 255px; /* Fixed height for alignment and better layout distribution */
+        }
+
+        .tech-card:hover {
+            border-color: rgba(40, 167, 69, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .tech-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .tech-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .tech-icon.green { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+        .tech-icon.purple { background: rgba(147, 51, 234, 0.1); color: #9333ea; }
+        .tech-icon.orange { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+        .tech-icon.red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .tech-icon.cyan { background: rgba(6, 182, 212, 0.1); color: #06b6d4; }
+        .tech-icon.yellow { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+        .tech-icon.indigo { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+
+        .tech-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin-bottom: 4px;
+        }
+
+        .tech-desc {
+            font-size: 12px;
+            color: #8b949e;
+            line-height: 1.4;
+            height: 34px; /* Maintain consistent height for multiline desc */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tech-category {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            /* Fix for text exceeding shape: using width:auto and padding instead of fixed narrow box */
+            display: inline-block;
+        }
+
+        .tech-category.core { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .tech-category.data { background: rgba(40, 167, 69, 0.15); color: #28a745; }
+        .tech-category.messaging { background: rgba(147, 51, 234, 0.15); color: #9333ea; }
+        .tech-category.api { background: rgba(249, 115, 22, 0.15); color: #f97316; }
+        .tech-category.observability { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .tech-category.orchestration { background: rgba(40, 167, 69, 0.15); color: #28a745; }
+
+        .tech-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #28a745;
+            border-radius: 50%;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: auto; /* Push to bottom of fixed-height card */
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        .tech-tag {
+            background: rgba(48, 54, 61, 0.5);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 500;
+            color: #c9d1d9;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div>
+                <div class="section-title">Stack Tecnológica</div>
+                <div class="section-subtitle">Tecnologias modernas para construir sistema escalável</div>
+            </div>
+        </div>
+        <div class="tech-grid">
+            <!-- Card 1: .NET 10 -->
+            <div class="tech-card">
+                <div class="tech-category core">Core</div>
+                <div class="tech-icon blue">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="tech-name">C# / .NET 10.0</div>
+                <div class="tech-desc">Linguagem e framework principal para desenvolvimento</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">.NET 10</div>
+                    <div class="tech-tag">C# 12</div>
+                </div>
+            </div>
+            <!-- Card 2: .NET Aspire -->
+            <div class="tech-card">
+                <div class="tech-category orchestration">Orchestration</div>
+                <div class="tech-icon green">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <div class="tech-name">.NET Aspire 9.3.1</div>
+                <div class="tech-desc">Orquestração de desenvolvimento local</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">9.3.1</div>
+                    <div class="tech-tag">Docker</div>
+                </div>
+            </div>
+            <!-- Card 3: Apache Kafka -->
+            <div class="tech-card">
+                <div class="tech-category messaging">Messaging</div>
+                <div class="tech-icon purple">
+                    <i class="fas fa-stream"></i>
+                </div>
+                <div class="tech-name">Apache Kafka</div>
+                <div class="tech-desc">Mensageria distribuída de alta performance</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">3.6+</div>
+                    <div class="tech-tag">Event Bus</div>
+                </div>
+            </div>
+            <!-- Card 4: PostgreSQL + Marten -->
+            <div class="tech-card">
+                <div class="tech-category data">Data</div>
+                <div class="tech-icon blue">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="tech-name">PostgreSQL + Marten</div>
+                <div class="tech-desc">Event Store com suporte a Event Sourcing</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">14+</div>
+                    <div class="tech-tag">Marten</div>
+                </div>
+            </div>
+            <!-- Card 5: MongoDB -->
+            <div class="tech-card">
+                <div class="tech-category data">Data</div>
+                <div class="tech-icon green">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div class="tech-name">MongoDB</div>
+                <div class="tech-desc">Read Model otimizado para consultas</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">6.0+</div>
+                    <div class="tech-tag">NoSQL</div>
+                </div>
+            </div>
+            <!-- Card 6: HotChocolate -->
+            <div class="tech-card">
+                <div class="tech-category api">API</div>
+                <div class="tech-icon orange">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <div class="tech-name">HotChocolate</div>
+                <div class="tech-desc">GraphQL server para .NET</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">13+</div>
+                    <div class="tech-tag">GraphQL</div>
+                </div>
+            </div>
+            <!-- Card 7: OpenTelemetry -->
+            <div class="tech-card">
+                <div class="tech-category observability">Observability</div>
+                <div class="tech-icon cyan">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="tech-name">OpenTelemetry</div>
+                <div class="tech-desc">Rastreamento distribuído de requests</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">1.6+</div>
+                    <div class="tech-tag">Tracing</div>
+                </div>
+            </div>
+            <!-- Card 8: Serilog -->
+            <div class="tech-card">
+                <div class="tech-category observability">Observability</div>
+                <div class="tech-icon yellow">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="tech-name">Serilog</div>
+                <div class="tech-desc">Logging estruturado para .NET</div>
+                <div class="tech-status">
+                    <div class="status-dot"></div>
+                    <span>Active</span>
+                </div>
+                <div class="tech-tags">
+                    <div class="tech-tag">3.1+</div>
+                    <div class="tech-tag">Logging</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

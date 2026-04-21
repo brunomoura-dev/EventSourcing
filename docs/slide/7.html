@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>GraphQL + Event Sourcing - OrderHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(255, 193, 7, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-item i {
+            color: #ffc107;
+        }
+
+        .main-content {
+            padding: 90px 40px 40px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            flex: 1;
+            margin-top: 10px;
+            height: 520px;
+        }
+
+        .column {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            height: 520px; /* Match height for balance */
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+        }
+
+        .column-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 18px;
+        }
+
+        .column-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .column-subtitle {
+            font-size: 13px;
+            color: #8b949e;
+            margin-top: 2px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .feature-content {
+            flex: 1;
+        }
+
+        .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 13px;
+            color: #8b949e;
+            line-height: 1.4;
+        }
+
+        .code-block {
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: auto; /* Push to bottom of column */
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #e6edf3;
+            line-height: 1.5;
+        }
+
+        .code-line {
+            display: flex;
+            gap: 8px;
+        }
+
+        .code-key {
+            color: #7ee787;
+        }
+
+        .code-value {
+            color: #a5d6ff;
+        }
+
+        .example-box {
+            background: rgba(255, 193, 7, 0.05);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .example-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffc107;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #c9d1d9;
+        }
+
+        .example-icon {
+            color: #ffc107;
+            font-size: 14px;
+        }
+
+        .timeline-example {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: auto;
+            padding: 24px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+        }
+
+        .timeline-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(22, 27, 34, 0.8);
+            border-radius: 6px;
+            border: 1px solid rgba(48, 54, 61, 0.5);
+        }
+
+        .timeline-date {
+            font-size: 11px;
+            color: #8b949e;
+            margin-bottom: 6px;
+        }
+
+        .timeline-status {
+            font-size: 13px;
+            color: #f0f6fc;
+            font-weight: 700;
+        }
+
+        .timeline-arrow {
+            color: #ffc107;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-code-branch"></i>
+            </div>
+            <div>
+                <div class="section-title">GraphQL + Event Sourcing</div>
+                <div class="section-subtitle">Flexibilidade de consulta e rastreabilidade temporal</div>
+            </div>
+        </div>
+        <div class="content-grid">
+            <!-- Left Column: GraphQL -->
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div>
+                        <div class="column-title">Por que GraphQL?</div>
+                        <div class="column-subtitle">Flexibilidade máxima para clientes</div>
+                    </div>
+                </div>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Consultas Precisas</div>
+                            <div class="feature-desc">Clientes pedem apenas os dados necessários, reduzindo overhead de rede</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Paginação Nativa</div>
+                            <div class="feature-desc">Suporte embutido para paginação e agregações complexas</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-sync"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Single Endpoint</div>
+                            <div class="feature-desc">Um endpoint para todas as operações, simplificando integração</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-block">
+                    <div class="code-line"><span class="code-key">query</span> <span class="code-value">GetOrder</span>($id: ID!) {</div>
+                    <div class="code-line" style="padding-left: 20px;"><span class="code-key">order</span>(id: $id) {</div>
+                    <div class="code-line" style="padding-left: 40px;"><span class="code-key">id</span></div>
+                    <div class="code-line" style="padding-left: 40px;"><span class="code-key">status</span></div>
+                    <div class="code-line" style="padding-left: 40px;"><span class="code-key">items</span> { <span class="code-key">name</span> <span class="code-key">price</span> }</div>
+                    <div class="code-line" style="padding-left: 20px;">}</div>
+                    <div class="code-line">}</div>
+                </div>
+            </div>
+            <!-- Right Column: Time Travel -->
+            <div class="column">
+                <div class="column-header">
+                    <div class="column-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div>
+                        <div class="column-title">Viagem no Tempo</div>
+                        <div class="column-subtitle">Rastreabilidade temporal completa</div>
+                    </div>
+                </div>
+                <div class="example-box">
+                    <div class="example-title">
+                        <i class="fas fa-clock"></i>
+                        <span>Exemplos de Consultas Temporais</span>
+                    </div>
+                    <div class="example-item">
+                        <i class="fas fa-check-circle example-icon"></i>
+                        <span>"Qual era o status do pedido ontem às 15h?"</span>
+                    </div>
+                    <div class="example-item">
+                        <i class="fas fa-check-circle example-icon"></i>
+                        <span>"O que mudou da versão 1 para a 3?"</span>
+                    </div>
+                    <div class="example-item">
+                        <i class="fas fa-check-circle example-icon"></i>
+                        <span>"Quando o pagamento foi aprovado?"</span>
+                    </div>
+                </div>
+                <div class="timeline-example">
+                    <div class="timeline-item">
+                        <div class="timeline-date">Ontem 14:00</div>
+                        <div class="timeline-status" style="color: #ffc107;">Criado</div>
+                    </div>
+                    <div class="timeline-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Ontem 15:00</div>
+                        <div class="timeline-status" style="color: #28a745;">Pago</div>
+                    </div>
+                    <div class="timeline-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Hoje 09:00</div>
+                        <div class="timeline-status" style="color: #0dcaf0;">Entregue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

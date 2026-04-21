@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Observabilidade de Ponta a Ponta - OrderHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(255, 193, 7, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(255, 193, 7, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-item i {
+            color: #ffc107;
+        }
+
+        .main-content {
+            padding: 90px 40px 40px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .observability-flow {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .flow-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .flow-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .flow-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #8b949e;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .flow-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 16px 12px;
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .step-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 6px;
+        }
+
+        .step-desc {
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .step-arrow {
+            color: #ffc107;
+            font-size: 16px;
+            padding: 0 4px;
+        }
+
+        .telemetry-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+            flex-grow: 1;
+        }
+
+        .telemetry-card {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-item {
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin-bottom: 6px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .trace-visual {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+        }
+
+        .trace-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(48, 54, 61, 0.5);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trace-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+            border-radius: 4px;
+            animation: fillBar 2s ease-out;
+        }
+
+        @keyframes fillBar {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        .trace-label {
+            font-size: 11px;
+            color: #8b949e;
+            white-space: nowrap;
+        }
+
+        .dashboard-preview {
+            background: rgba(13, 17, 23, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .dashboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .dashboard-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #8b949e;
+        }
+
+        .stat-value {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+            border-left: 3px solid #ffc107;
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffc107;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .feature-content {
+            flex: 1;
+        }
+
+        .feature-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 6px;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            color: #8b949e;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div>
+                <div class="section-title">Observabilidade conecta ponta a ponta</div>
+                <div class="section-subtitle" style="font-size: 14px;">Telemetria Distribuída: Observar apenas o serviço isolado não basta, é preciso correlacionar cada salto.</div>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; height: 100%;">
+            <!-- Column 1 -->
+            <div style="display: flex; flex-direction: column; gap: 20px; justify-content: flex-start; padding-top: 10px;">
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Rastreamento contínuo da jornada</div>
+                            <div class="feature-desc">A mesma operação pode ser acompanhada desde a entrada em GraphQL até o enfileiramento, consumo e persistência nos bancos.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Correlação entre sinais operacionais</div>
+                            <div class="feature-desc">Traces, logs e métricas deixam de ser visões separadas e passam a compor uma narrativa única de execução.</div>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                        <div class="feature-content">
+                            <div class="feature-title">Diagnóstico mais preciso</div>
+                            <div class="feature-desc">A distinção explícita entre MongoDB e PostgreSQL ajuda a localizar gargalos no ponto exato da cadeia distribuída.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2 -->
+            <div style="display: flex; flex-direction: column; gap: 24px; border-left: 1px dashed rgba(48, 54, 61, 0.5); padding-left: 60px; position: relative;">
+                <div style="display: flex; gap: 24px; align-items: flex-start;">
+                    <div style="font-size: 12px; color: #8b949e; letter-spacing: 1.5px; flex-shrink: 0; padding-top: 4px;">VISÃO<br>OPERACIONAL</div>
+                    <div style="font-size: 14px; color: #8b949e; line-height: 1.4;">O dashboard unificado transforma comportamento distribuído em leitura investigável: onde começou, por onde passou e degradou.</div>
+                </div>
+
+                <div style="background: rgba(22, 27, 34, 0.4); border: 1px solid rgba(48, 54, 61, 0.5); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 24px; flex-grow: 1;">
+                    <!-- FLOW -->
+                    <div class="flow-steps" style="padding: 10px; background: transparent; justify-content: space-around;">
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-cloud"></i></div>
+                            <div class="step-name">GraphQL</div>
+                        </div>
+                        <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-stream"></i></div>
+                            <div class="step-name">Kafka</div>
+                        </div>
+                        <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-cogs"></i></div>
+                            <div class="step-name">Consumer</div>
+                        </div>
+                        <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-database"></i></div>
+                            <div class="step-name">PostgreSQL</div>
+                        </div>
+                        <div class="step-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-leaf"></i></div>
+                            <div class="step-name">MongoDB</div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Columns inside -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+                        <div>
+                            <div style="font-size: 14px; color: #ffc107; font-weight: 600; margin-bottom: 12px;">TRACES</div>
+                            <div style="font-size: 13px; color: #8b949e; line-height: 1.6;"><span style="color: #f0f6fc; font-weight: 600;">Latência por etapa,</span> encadeamento entre serviços e identificação do ponto exato em que a requisição desacelera.</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: #ffc107; font-weight: 600; margin-bottom: 12px;">LOGS</div>
+                            <div style="font-size: 13px; color: #8b949e; line-height: 1.6;"><span style="color: #f0f6fc; font-weight: 600;">Eventos estruturados</span> preservam contexto de execução, erros e decisões tomadas ao longo do processamento.</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: #ffc107; font-weight: 600; margin-bottom: 12px;">MÉTRICAS</div>
+                            <div style="font-size: 13px; color: #8b949e; line-height: 1.6;"><span style="color: #f0f6fc; font-weight: 600;">Taxas, volumes e comportamento</span> mostram pressão operacional, throughput e tendência de degradação.</div>
+                        </div>
+                    </div>
+                    
+                    <div style="border-top: 1px solid rgba(48, 54, 61, 0.5); padding-top: 20px; font-size: 14px; color: #8b949e; line-height: 1.6; margin-top: auto;">
+                        Com OpenTelemetry e Serilog integrados ao ambiente do .NET Aspire, a plataforma ganha capacidade real de investigação distribuída — não apenas monitoramento superficial.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

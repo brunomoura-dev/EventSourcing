@@ -1,0 +1,639 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>OrderHub PoC — Apresentação</title>
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #0d1117;
+      --surface:   #161b22;
+      --border:    rgba(48, 54, 61, 0.7);
+      --accent:    #28a745;
+      --accent2:   #20c997;
+      --text:      #f0f6fc;
+      --muted:     #8b949e;
+      --panel-w:   220px;
+      --topbar-h:  54px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* ── TOP BAR ─────────────────────────────── */
+    #topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: rgba(13,17,23,.96);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 200;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px;
+    }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.4px; }
+    .brand-tag  { font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 14px;
+      user-select: none;
+    }
+    .slide-counter span { color: var(--text); font-weight: 600; }
+
+    .nav-btn {
+      width: 32px; height: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      transition: all .18s;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-present {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .18s, transform .12s;
+    }
+    .btn-present:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-present:active { transform: translateY(0); }
+
+    /* ── LAYOUT ──────────────────────────────── */
+    #layout {
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+    }
+
+    /* ── PANEL (thumbnails) ───────────────────── */
+    #panel {
+      width: var(--panel-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #panel::-webkit-scrollbar { width: 5px; }
+    #panel::-webkit-scrollbar-track { background: transparent; }
+    #panel::-webkit-scrollbar-thumb { background: rgba(48,54,61,.8); border-radius: 3px; }
+
+    .thumb {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      position: relative;
+      transition: border-color .18s, transform .15s;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .thumb:hover { border-color: rgba(40,167,69,.5); transform: translateY(-1px); }
+    .thumb.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(40,167,69,.25);
+    }
+
+    .thumb-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      position: relative;
+      background: #0d1117;
+    }
+
+    .thumb-frame-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1280px;
+      height: 720px;
+      transform-origin: top left;
+      pointer-events: none;
+      border: none;
+    }
+
+    .thumb-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px 6px;
+      background: rgba(13,17,23,.7);
+    }
+    .thumb-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(40,167,69,.12);
+      border-radius: 4px;
+      padding: 1px 5px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .thumb-title {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .thumb.active .thumb-title { color: var(--text); }
+
+    .active-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      display: none;
+    }
+    .thumb.active .active-dot { display: block; }
+
+    /* ── MAIN VIEWER ─────────────────────────── */
+    #viewer {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(40,167,69,.04) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(32,201,151,.04) 0%, transparent 50%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-wrap {
+      position: relative;
+      box-shadow: 0 8px 48px rgba(0,0,0,.6), 0 0 0 1px var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #main-frame {
+      display: block;
+      border: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+    }
+
+    .slide-badge {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    #fullscreen-overlay.active { display: flex; }
+
+    #fs-frame {
+      display: block;
+      border: none;
+      position: absolute;
+      transform-origin: 0 0;
+    }
+
+    /* FS controls bar (fades after idle) */
+    #fs-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 52px;
+      background: rgba(13,17,23,.85);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10000;
+      transition: opacity .4s;
+    }
+    #fs-bar.hidden { opacity: 0; pointer-events: none; }
+
+    .fs-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      transition: background .18s;
+    }
+    .fs-btn:hover { background: rgba(40,167,69,.3); border-color: var(--accent); }
+
+    .fs-counter {
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      padding: 4px 14px;
+      background: rgba(255,255,255,.07);
+      border-radius: 20px;
+    }
+    .fs-counter span { color: #fff; font-weight: 700; }
+
+    .fs-exit {
+      position: fixed;
+      top: 45px; right: 14px;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(13,17,23,.8);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      backdrop-filter: blur(8px);
+      transition: opacity .4s;
+    }
+    .fs-exit.hidden { opacity: 0; }
+    .fs-exit kbd {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    /* Progress bar */
+    #fs-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 10001;
+      transition: width .3s ease;
+    }
+
+    /* ── RESIZE OBSERVER helper ───────────────── */
+    #viewer-sizer { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ TOP BAR ═══════════════ -->
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-icon"><i class="fas fa-cube"></i></div>
+    <span class="brand-name">OrderHub</span>
+    <span class="brand-tag">PoC · Apresentação</span>
+  </div>
+
+  <div class="topbar-center">
+    <button class="nav-btn" id="btn-first" title="Primeiro slide"><i class="fas fa-backward-step"></i></button>
+    <button class="nav-btn" id="btn-prev"  title="Anterior (← ↑)"><i class="fas fa-chevron-left"></i></button>
+    <div class="slide-counter">Slide <span id="cur-num">1</span> / <span id="total-num">?</span></div>
+    <button class="nav-btn" id="btn-next"  title="Próximo (→ ↓)"><i class="fas fa-chevron-right"></i></button>
+    <button class="nav-btn" id="btn-last"  title="Último slide"><i class="fas fa-forward-step"></i></button>
+  </div>
+
+  <button class="btn-present" id="btn-present">
+    <i class="fas fa-play-circle"></i>
+    Apresentar
+  </button>
+</div>
+
+<!-- ═══════════════ LAYOUT ═══════════════ -->
+<div id="layout">
+
+  <!-- Thumbnails -->
+  <div id="panel"></div>
+
+  <!-- Main viewer -->
+  <div id="viewer">
+    <div class="slide-wrap" id="slide-wrap">
+      <iframe id="main-frame" src="" title="Slide atual" scrolling="no"></iframe>
+    </div>
+    <div class="slide-badge" id="slide-badge"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ FULLSCREEN OVERLAY ═══════════════ -->
+<div id="fullscreen-overlay">
+  <div id="fs-progress"></div>
+
+  <div class="fs-exit" id="fs-exit-hint">
+    <kbd>ESC</kbd> para sair · <kbd>←→</kbd> navegar
+  </div>
+
+  <iframe id="fs-frame" src="" title="Slide apresentação" scrolling="no"
+          allowfullscreen></iframe>
+
+  <div id="fs-bar">
+    <button class="fs-btn" id="fs-first" title="Primeiro"><i class="fas fa-backward-step"></i></button>
+    <button class="fs-btn" id="fs-prev"  title="Anterior"><i class="fas fa-chevron-left"></i></button>
+    <div class="fs-counter">Slide <span id="fs-cur">1</span> / <span id="fs-total">?</span></div>
+    <button class="fs-btn" id="fs-next"  title="Próximo"><i class="fas fa-chevron-right"></i></button>
+    <button class="fs-btn" id="fs-last"  title="Último"><i class="fas fa-forward-step"></i></button>
+    <button class="fs-btn" id="fs-exit-btn" title="Sair (ESC)" style="margin-left:8px; color:#ff7b7b;">
+      <i class="fas fa-xmark"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ────────────────────────────────────────
+     CONFIG — títulos extraídos do roteiro
+  ──────────────────────────────────────── */
+  const SLIDES = [
+    { file: '1.html',  title: 'Título' },
+    { file: '2.html',  title: 'O Desafio' },
+    { file: '3.html',  title: 'Objetivo da PoC' },
+    { file: '4.html',  title: 'Padrões Arquiteturais' },
+    { file: '5.html',  title: 'Arquitetura da Solução' },
+    { file: '6.html',  title: 'Stack Tecnológica' },
+    { file: '7.html',  title: 'GraphQL & Event Sourcing' },
+    { file: '8.html',  title: 'Observabilidade' },
+    { file: '9.html',  title: 'Demonstração' },
+    { file: '10.html', title: 'Lições Aprendidas' },
+    { file: '11.html', title: 'Próximos Passos' },
+    { file: '12.html', title: 'Q & A' },
+  ];
+
+  const SLIDE_W = 1280;
+  const SLIDE_H = 720;
+
+  /* ── state ── */
+  let current = 0;
+  let fsIdle;
+
+  /* ── DOM refs ── */
+  const panel      = document.getElementById('panel');
+  const mainFrame  = document.getElementById('main-frame');
+  const slideWrap  = document.getElementById('slide-wrap');
+  const slideBadge = document.getElementById('slide-badge');
+  const curNum     = document.getElementById('cur-num');
+  const totalNum   = document.getElementById('total-num');
+  const viewer     = document.getElementById('viewer');
+
+  const fsOverlay  = document.getElementById('fullscreen-overlay');
+  const fsFrame    = document.getElementById('fs-frame');
+  const fsProgress = document.getElementById('fs-progress');
+  const fsBar      = document.getElementById('fs-bar');
+  const fsExitHint = document.getElementById('fs-exit-hint');
+  const fsCur      = document.getElementById('fs-cur');
+  const fsTotal    = document.getElementById('fs-total');
+
+  /* ── init ── */
+  totalNum.textContent = SLIDES.length;
+  fsTotal.textContent  = SLIDES.length;
+
+  /* ── build thumbnails ── */
+  SLIDES.forEach((s, i) => {
+    const THUMB_W = 200;
+    const THUMB_H = Math.round(THUMB_W * SLIDE_H / SLIDE_W);
+    const scale   = THUMB_W / SLIDE_W;
+
+    const div = document.createElement('div');
+    div.className = 'thumb';
+    div.dataset.index = i;
+    div.innerHTML = `
+      <div class="thumb-frame-wrap" style="width:${THUMB_W}px;height:${THUMB_H}px;overflow:hidden;position:relative;background:#0d1117;">
+        <iframe src="${s.file}"
+          style="position:absolute;top:0;left:0;width:${SLIDE_W}px;height:${SLIDE_H}px;
+                 transform:scale(${scale.toFixed(4)});transform-origin:0 0;
+                 pointer-events:none;border:none;"
+          loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+      </div>
+      <div class="thumb-label">
+        <span class="thumb-num">${i + 1}</span>
+        <span class="thumb-title">${s.title}</span>
+        <span class="active-dot"></span>
+      </div>`;
+    div.addEventListener('click', () => goTo(i));
+    panel.appendChild(div);
+  });
+
+  /* ── resize main viewer ── */
+  function resizeViewer() {
+    const vw = viewer.clientWidth;
+    const vh = viewer.clientHeight;
+    if (!vw || !vh) return;
+
+    const padding = 40;
+    const scale = Math.min((vw - padding) / SLIDE_W, (vh - padding) / SLIDE_H);
+    const w = Math.round(SLIDE_W * scale);
+    const h = Math.round(SLIDE_H * scale);
+
+    slideWrap.style.width  = w + 'px';
+    slideWrap.style.height = h + 'px';
+
+    mainFrame.style.width  = SLIDE_W + 'px';
+    mainFrame.style.height = SLIDE_H + 'px';
+    mainFrame.style.transform = `scale(${scale})`;
+  }
+
+  /* ── resize fullscreen frame ── */
+  function resizeFsFrame() {
+    const sw = fsOverlay.clientWidth  || window.innerWidth;
+    const sh = fsOverlay.clientHeight || window.innerHeight;
+    const scale = Math.min(sw / SLIDE_W, sh / SLIDE_H);
+    const w = Math.round(SLIDE_W * scale);
+    const h = Math.round(SLIDE_H * scale);
+    const left = Math.round((sw - w) / 2);
+    const top  = Math.round((sh - h) / 2);
+
+    fsFrame.style.width  = SLIDE_W + 'px';
+    fsFrame.style.height = SLIDE_H + 'px';
+    fsFrame.style.transform = `scale(${scale})`;
+    fsFrame.style.left = left + 'px';
+    fsFrame.style.top  = top  + 'px';
+  }
+
+  /* observe viewer size changes */
+  const ro = new ResizeObserver(() => {
+    resizeViewer();
+    if (fsOverlay.classList.contains('active')) resizeFsFrame();
+  });
+  ro.observe(viewer);
+  window.addEventListener('resize', () => {
+    resizeViewer();
+    if (fsOverlay.classList.contains('active')) resizeFsFrame();
+  });
+
+  /* ── navigate ── */
+  function goTo(idx, scrollThumb = true) {
+    idx = Math.max(0, Math.min(SLIDES.length - 1, idx));
+    current = idx;
+
+    mainFrame.src = SLIDES[idx].file;
+
+    if (fsOverlay.classList.contains('active')) {
+      fsFrame.src = SLIDES[idx].file;
+    }
+
+    curNum.textContent = idx + 1;
+    fsCur.textContent  = idx + 1;
+    slideBadge.textContent = SLIDES[idx].title;
+
+    fsProgress.style.width = ((idx + 1) / SLIDES.length * 100) + '%';
+
+    document.querySelectorAll('.thumb').forEach((t, i) => {
+      t.classList.toggle('active', i === idx);
+    });
+
+    if (scrollThumb) {
+      const active = panel.querySelector('.thumb.active');
+      if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  /* ── keyboard navigation ── */
+  document.addEventListener('keydown', (e) => {
+    const inFS = fsOverlay.classList.contains('active');
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown':
+        e.preventDefault(); goTo(current + 1);
+        if (inFS) resetFsIdle(); break;
+      case 'ArrowLeft': case 'ArrowUp':
+        e.preventDefault(); goTo(current - 1);
+        if (inFS) resetFsIdle(); break;
+      case 'Escape':
+        if (inFS) exitFullscreen(); break;
+      case 'Home': goTo(0); break;
+      case 'End':  goTo(SLIDES.length - 1); break;
+    }
+  });
+
+  /* ── button wiring (normal view) ── */
+  document.getElementById('btn-first').onclick = () => goTo(0);
+  document.getElementById('btn-prev' ).onclick = () => goTo(current - 1);
+  document.getElementById('btn-next' ).onclick = () => goTo(current + 1);
+  document.getElementById('btn-last' ).onclick = () => goTo(SLIDES.length - 1);
+
+  /* ── button wiring (fullscreen) ── */
+  document.getElementById('fs-first'   ).onclick = () => { goTo(0);                resetFsIdle(); };
+  document.getElementById('fs-prev'    ).onclick = () => { goTo(current - 1);      resetFsIdle(); };
+  document.getElementById('fs-next'    ).onclick = () => { goTo(current + 1);      resetFsIdle(); };
+  document.getElementById('fs-last'    ).onclick = () => { goTo(SLIDES.length - 1);resetFsIdle(); };
+  document.getElementById('fs-exit-btn').onclick = () => exitFullscreen();
+
+  /* ── present button ── */
+  document.getElementById('btn-present').addEventListener('click', enterFullscreen);
+
+  /* ── fullscreen ── */
+  function enterFullscreen() {
+    fsOverlay.classList.add('active');
+    resizeFsFrame();
+    fsFrame.src = SLIDES[current].file;
+    fsCur.textContent = current + 1;
+    fsProgress.style.width = ((current + 1) / SLIDES.length * 100) + '%';
+    fsOverlay.requestFullscreen?.().catch(() => {});
+    resetFsIdle();
+  }
+
+  function exitFullscreen() {
+    fsOverlay.classList.remove('active');
+    clearTimeout(fsIdle);
+    fsBar.classList.remove('hidden');
+    fsExitHint.classList.remove('hidden');
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && fsOverlay.classList.contains('active')) {
+      exitFullscreen();
+    }
+  });
+
+  /* ── idle auto-hide controls in fs ── */
+  function resetFsIdle() {
+    fsBar.classList.remove('hidden');
+    fsExitHint.classList.remove('hidden');
+    clearTimeout(fsIdle);
+    fsIdle = setTimeout(() => {
+      fsBar.classList.add('hidden');
+      fsExitHint.classList.add('hidden');
+    }, 2800);
+  }
+  fsOverlay.addEventListener('mousemove', resetFsIdle);
+  fsOverlay.addEventListener('click',     resetFsIdle);
+
+  /* ── swipe support (touch) ── */
+  let touchStartX = 0;
+  fsOverlay.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  fsOverlay.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+  });
+
+  /* ── start ── */
+  goTo(0, false);
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Objetivos da PoC - OrderHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 80% 20%, rgba(40, 167, 69, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 20% 80%, rgba(255, 193, 7, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .main-content {
+            padding: 100px 60px 40px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 48px;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .objective-card {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 280px; /* Reduzido para ficar mais contido e menos alto */
+        }
+
+        .objective-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #28a745 0%, #20c997 100%);
+        }
+
+        .objective-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .objective-icon {
+            width: 42px;
+            height: 42px;
+            background: rgba(40, 167, 69, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #28a745;
+            font-size: 18px;
+        }
+
+        .objective-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .objective-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .objective-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 24px; /* Slightly increased for redistribution */
+        }
+
+        .objective-bullet {
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .objective-text {
+            font-size: 15px; /* Increased from 14px for better fill */
+            color: #8b949e;
+            line-height: 1.6;
+        }
+
+        .objective-highlight {
+            color: #f0f6fc;
+            font-weight: 500;
+        }
+
+        .objective-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .objective-tag {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            border-radius: 16px;
+            padding: 8px 18px; /* Increased padding slightly */
+            font-size: 13px;
+            color: #28a745;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-cta {
+            position: absolute;
+            top: 660px; /* Adjusted closer to 720-20-height */
+            left: 0;
+            width: 1280px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 60px;
+        }
+
+        .cta-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(48, 54, 61, 0.5);
+        }
+
+        .cta-text {
+            font-size: 14px;
+            color: #8b949e;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>
+                <div class="section-title">Objetivos da PoC</div>
+                <div class="section-subtitle">Provar viabilidade técnica e garantir rastreabilidade total</div>
+            </div>
+        </div>
+        <div class="content-grid">
+            <!-- Column 1 -->
+            <div class="objective-card">
+                <div>
+                    <div class="objective-header">
+                        <div class="objective-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="objective-title">Objetivos Principais</div>
+                    </div>
+                    <ul class="objective-list">
+                        <li class="objective-item">
+                            <div class="objective-bullet"></div>
+                            <div class="objective-text">
+                                <span class="objective-highlight">Provar viabilidade técnica:</span>
+                                Demonstrar que arquitetura moderna orientada a eventos é viável para fluxo de pedidos
+                            </div>
+                        </li>
+                        <li class="objective-item">
+                            <div class="objective-bullet"></div>
+                            <div class="objective-text">
+                                <span class="objective-highlight">Avaliar performance:</span>
+                                Testar integração e performance de tecnologias-chave do mercado
+                            </div>
+                        </li>
+                        <li class="objective-item">
+                            <div class="objective-bullet"></div>
+                            <div class="objective-text">
+                                <span class="objective-highlight">Garantir rastreabilidade:</span>
+                                Histórico completo e snapshots para auditoria total
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="objective-tags">
+                    <div class="objective-tag">
+                        <i class="fas fa-rocket"></i>
+                        <span>Escalabilidade</span>
+                    </div>
+                    <div class="objective-tag">
+                        <i class="fas fa-search"></i>
+                        <span>Auditoria</span>
+                    </div>
+                    <div class="objective-tag">
+                        <i class="fas fa-clock"></i>
+                        <span>Performance</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Column 2 -->
+            <div class="objective-card">
+                <div>
+                    <div class="objective-header">
+                        <div class="objective-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="objective-title">Métricas de Sucesso</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;">
+                        <div style="background: rgba(13, 17, 23, 0.6); border: 1px solid rgba(48, 54, 61, 0.5); border-radius: 8px; padding: 24px 12px; text-align: center;">
+                            <div style="font-size: 24px; color: #28a745; margin-bottom: 8px;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px;">100%</div>
+                            <div style="font-size: 13px; color: #8b949e;">Viabilidade</div>
+                        </div>
+                        <div style="background: rgba(13, 17, 23, 0.6); border: 1px solid rgba(48, 54, 61, 0.5); border-radius: 8px; padding: 24px 12px; text-align: center;">
+                            <div style="font-size: 24px; color: #28a745; margin-bottom: 8px;">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px;">&lt;100ms</div>
+                            <div style="font-size: 13px; color: #8b949e;">Latência</div>
+                        </div>
+                        <div style="background: rgba(13, 17, 23, 0.6); border: 1px solid rgba(48, 54, 61, 0.5); border-radius: 8px; padding: 24px 12px; text-align: center;">
+                            <div style="font-size: 24px; color: #28a745; margin-bottom: 8px;">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div style="font-size: 28px; font-weight: 700; color: #f0f6fc; margin-bottom: 6px;">99.9%</div>
+                            <div style="font-size: 13px; color: #8b949e;">Disponibilidade</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="padding: 24px; background: rgba(40, 167, 69, 0.05); border-radius: 8px; border-left: 3px solid #28a745;">
+                    <div style="font-size: 15px; color: #8b949e; line-height: 1.5;">
+                        <i class="fas fa-info-circle" style="color: #28a745; margin-right: 8px;"></i>
+                        <span style="color: #f0f6fc; font-weight: 500;">Resultado esperado:</span>
+                        Sistema escalável com rastreamento completo de eventos.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer / CTA -->
+    <div class="footer-cta">
+        <div class="cta-line"></div>
+        <div class="cta-text">
+            <i class="fas fa-arrow-right" style="color: #28a745; margin-right: 8px;"></i>
+            Próximo: Padrões Arquiteturais
+        </div>
+        <div class="cta-line"></div>
+    </div>
+</div>
+</body>
+</html>

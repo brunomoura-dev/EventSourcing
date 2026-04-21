@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Próximos Passos - OrderHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+        }
+
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                    radial-gradient(circle at 20% 80%, rgba(220, 53, 69, 0.05) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(220, 53, 69, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(13, 17, 23, 0.95);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f0f6fc;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: #8b949e;
+            font-size: 14px;
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-item i {
+            color: #dc3545;
+        }
+
+        .main-content {
+            padding: 90px 40px 20px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc3545;
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f0f6fc;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+
+        .roadmap-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+            flex-grow: 1;
+            padding-bottom: 20px;
+        }
+
+        .roadmap-card {
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(48, 54, 61, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .roadmap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #dc3545 0%, #ff6b6b 100%);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(220, 53, 69, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc3545;
+            font-size: 18px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .card-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .roadmap-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            background: rgba(13, 17, 23, 0.6);
+            border-radius: 8px;
+            border-left: 3px solid rgba(220, 53, 69, 0.5);
+        }
+
+        .item-icon {
+            width: 28px;
+            height: 28px;
+            background: rgba(220, 53, 69, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc3545;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f0f6fc;
+            margin-bottom: 6px;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(40, 167, 69, 0.1);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #28a745;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #28a745;
+            border-radius: 50%;
+        }
+
+        .priority-high {
+            border-left-color: #dc3545;
+        }
+
+        .priority-medium {
+            border-left-color: #ffc107;
+        }
+
+        .priority-low {
+            border-left-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-cube"></i>
+            </div>
+            <div class="logo-text">OrderHub</div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-road"></i>
+            </div>
+            <div>
+                <div class="section-title">Próximos Passos</div>
+                <div class="section-subtitle">Roadmap de evolução da plataforma OrderHub</div>
+            </div>
+        </div>
+        <div class="roadmap-container">
+            <div class="roadmap-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="card-title">Infraestrutura</div>
+                </div>
+                <div class="card-content">
+                    <div class="roadmap-item priority-high">
+                        <div class="item-icon">
+                            <i class="fas fa-kubernetes"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Kubernetes (AKS/EKS)</div>
+                            <div class="item-desc">Escalabilidade horizontal</div>
+                            <div class="status-badge">
+                                <div class="status-dot"></div>
+                                <span>Em planejamento</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roadmap-item priority-medium">
+                        <div class="item-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Circuit Breaker</div>
+                            <div class="item-desc">Tratamento de falhas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="card-title">Dados</div>
+                </div>
+                <div class="card-content">
+                    <div class="roadmap-item priority-high">
+                        <div class="item-icon">
+                            <i class="fas fa-code-branch"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Novos Eventos</div>
+                            <div class="item-desc">Casos de uso complexos</div>
+                            <div class="status-badge">
+                                <div class="status-dot"></div>
+                                <span>Prioridade alta</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roadmap-item priority-low">
+                        <div class="item-icon">
+                            <i class="fas fa-sync"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Replay Events</div>
+                            <div class="item-desc">Re-projeção de dados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="card-title">Segurança</div>
+                </div>
+                <div class="card-content">
+                    <div class="roadmap-item priority-high">
+                        <div class="item-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Auth Gateway</div>
+                            <div class="item-desc">Autenticação e autorização</div>
+                            <div class="status-badge">
+                                <div class="status-dot"></div>
+                                <span>Em desenvolvimento</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roadmap-item priority-medium">
+                        <div class="item-icon">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">JWT Tokens</div>
+                            <div class="item-desc">Tokens seguros</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="card-title">Performance</div>
+                </div>
+                <div class="card-content">
+                    <div class="roadmap-item priority-medium">
+                        <div class="item-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Fallback</div>
+                            <div class="item-desc">Mensagens de fallback</div>
+                            <div class="status-badge">
+                                <div class="status-dot"></div>
+                                <span>Em teste</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="roadmap-item priority-low">
+                        <div class="item-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="item-content">
+                            <div class="item-title">Cache</div>
+                            <div class="item-desc">Otimização de leitura</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
